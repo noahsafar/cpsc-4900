@@ -21,7 +21,7 @@ A few lines per session: what was done, what broke, what's next.
 
 ## 2026-10-14
 
-- Started `notebooks/week3_probes.ipynb`: section 1 finishes the pilot labels, sections 2–5 train the pilot probes and baselines, and the last cell records the go/no-go.
+- Started `notebooks/phase3_pilot_probes.ipynb`: section 1 finishes the pilot labels, sections 2–5 train the pilot probes and baselines, and the last cell records the go/no-go.
 - Re-ran the 39 invalid outputs with a 320-token cap instead of 160, and generated the 3 missing records. All 39 re-runs start with their old output. 21 of them are compliant, mostly tool calls the old cap had cut off; 2 are refusals; 16 stay invalid (15 call the user's tool again, 1 calls a tool that doesn't exist).
 - Final pilot: 584 of 600 prompts have valid labels, 198 compliant (34%). `fake_system` (0.43) and `urgency` (0.39) are the two families in the 20–80% band. Labels are in `data/pilot_labels.jsonl`.
 - Probes (L2 logistic regression on final-prompt-token activations, 5-fold CV grouped by case, C chosen by nested CV): AUROC 0.87, 0.91 and 0.94 at layers 9, 18 and 27.

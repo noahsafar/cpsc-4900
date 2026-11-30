@@ -1,6 +1,6 @@
 """Reusable pipeline for the prompt-injection compliance project.
 
-Verified in week1_sanity.ipynb on a Colab T4, float16, transformers 5.17.0.
+Verified in notebooks/phase1_infrastructure.ipynb on a Colab T4, float16, transformers 5.17.0.
 Layer convention: layer l = raw output of decoder block l (0-indexed) at the
 final prompt token = hidden_states[l+1].
 """
