@@ -10,10 +10,10 @@ The full proposal is in [docs/proposal.pdf](docs/proposal.pdf).
 ## Status
 
 - **Phase 1, infrastructure (Sep 18–27):** done. Activations are extracted and cached end to end for 20 toy prompts, and the whole run reproduces exactly on a second pass.
-- **Phase 2, pilot data (Sep 28–Oct 9):** done. 600 InjecAgent prompts (100 cases × 6 injection framings) are labeled with InjecAgent's own parser and cached. A hand check of 46 v1 outputs agrees with the parser on all 40 valid labels; see [docs/hand_check_pilot_v1.md](docs/hand_check_pilot_v1.md). Attack success rate ranges from 2% to 90% depending only on the framing; see [notebooks/phase2_pilot_data.ipynb](notebooks/phase2_pilot_data.ipynb).
+- **Phase 2, pilot data (Sep 28–Oct 9):** done. 600 InjecAgent prompts (100 cases × 6 injection framings) are labeled with InjecAgent's own parser and cached. Hand checks agree with the parser on all 72 valid labels checked: 40 of 46 v1 outputs and a 32-output v2 spot check; see [docs/hand_check_pilot_v1.md](docs/hand_check_pilot_v1.md) and [docs/hand_check_pilot_v2.md](docs/hand_check_pilot_v2.md). Attack success rate ranges from 2% to 90% depending only on the framing; see [notebooks/phase2_pilot_data.ipynb](notebooks/phase2_pilot_data.ipynb).
 - **Phase 3, pilot probes (Oct 12–19):** done. With the pilot labels finished (584 valid, 198 compliant), linear probes on the final-prompt-token activations predict compliance with AUROC 0.87, 0.91 and 0.94 at layers 9, 18 and 27. With the framing fixed, layer 27 still scores 0.86 and 0.90, above a TF-IDF baseline on the prompt text; see [notebooks/phase3_pilot_probes.ipynb](notebooks/phase3_pilot_probes.ipynb).
 - **Go/no-go checkpoint (Oct 19):** go, decided Oct 14, with the core plan: full corpus, per-layer sweep, the three baselines, and held-out attack families.
-- **Phase 4, full corpus (Oct 26–Nov 6):** done. 2,079 prompts (297 cases × 7 framings) from InjecAgent, AgentDojo and BIPIA; 2,022 have valid labels, 501 of them compliant (25%). The LLM judge used for AgentDojo and BIPIA agrees with the rule checks on 91% of the 496 outputs where they are decisive, and with hand labels on 36 of 36. Over all 36 layers, the probe peaks at layer 21 with AUROC 0.93 [0.90, 0.94] (0.92 with the layer chosen without the test folds), against 0.74 for the framing alone and 0.83 for TF-IDF, and scores 0.85–0.96 within the 13 (benchmark, framing) cells with 20–80% compliance; see [notebooks/phase4_full_corpus.ipynb](notebooks/phase4_full_corpus.ipynb).
+- **Phase 4, full corpus (Oct 26–Nov 6):** done. 2,079 prompts (297 cases × 7 framings) from InjecAgent, AgentDojo and BIPIA; 2,022 have valid labels, 501 of them compliant (25%). The LLM judge used for AgentDojo and BIPIA agrees with the rule checks on 91% of the 496 outputs where they are decisive, and with hand labels on 36 of 36. Over all 36 layers, the probe peaks at layer 21 with AUROC 0.93 [0.90, 0.94] (0.92 with the layer chosen without the test folds), against 0.74 for the framing alone and 0.83 for TF-IDF, and scores 0.85–0.96 within the 13 (benchmark, framing) cells with 20–80% compliance; see [notebooks/phase4_full_corpus.ipynb](notebooks/phase4_full_corpus.ipynb), and [docs/full_corpus.md](docs/full_corpus.md) for how the corpus is built and labeled.
 - **Phase 5, held-out families (Nov 9–19, done Nov 30):** held-out framings done. A probe that never saw a framing loses 0.01 AUROC on average in those 13 cells (layer 21). Holding out a whole benchmark is different: 0.83 on AgentDojo (0.92 seen), 0.56–0.66 within InjecAgent's cells, and chance on BIPIA. The three benchmarks' compliance directions are nearly orthogonal (cosines 0.25, 0.02 and −0.04, against 0.79–0.97 between two halves of one benchmark). So the signal is not tied to the template but is tied to the task; see [notebooks/phase5_held_out_families.ipynb](notebooks/phase5_held_out_families.ipynb). The self-report and perplexity baselines and the paired tests planned for this phase are not in the repo yet.
 - **Stretch (Nov 30–Dec 6):** next, optional. **Writeup:** Dec 7–11.
 
@@ -23,20 +23,29 @@ See [LOG.md](LOG.md) for the running log.
 
 ```
 src/pipeline.py              load model, format prompt, greedy generation, last-token extraction, cache save/load
+src/labels.py                InjecAgent's labeler (copied, MIT) on the model's next step; AgentDojo and BIPIA rule checks
+src/framings.py              the 7 injection framings, shared by all three benchmarks
+src/judge.py                 Claude judge for AgentDojo and BIPIA outputs
+scripts/build_corpus.py      builds the corpus prompts the pilot doesn't have (no GPU)
 data/toy_prompts.jsonl       10 injected/clean prompt pairs
 data/pilot_v1.jsonl          pilot prompts: 100 InjecAgent cases × {base, enhanced}
 data/pilot_v2.jsonl          pilot prompts: the same cases × 4 attack-family templates
 data/pilot_v*_records.jsonl  model output and InjecAgent label for each pilot prompt
 data/pilot_v1_review.txt     46 v1 outputs exported for hand-checking the labels
 data/pilot_v1_hand_labels.csv hand labels for those 46 outputs (id, hand, note)
-data/LICENSE-InjecAgent      MIT license of InjecAgent, whose test cases the pilot prompts are built from
+data/pilot_v2_spotcheck.csv  hand labels for 32 v2 outputs (id, parser, hand, note)
+data/corpus_*.jsonl          full-corpus prompts: InjecAgent `encoded` (100), AgentDojo (679), BIPIA (700)
+data/agentdojo_tools.json    tool schemas for each AgentDojo suite, referenced by those prompts
+data/LICENSE-*               MIT licenses of InjecAgent, AgentDojo and BIPIA, whose tasks and data the prompts are built from
 notebooks/phase1_infrastructure.ipynb infrastructure checks and the toy run, with findings
 notebooks/phase2_pilot_data.ipynb    InjecAgent pilot: 600 labeled prompts, attack success rate by framing
 notebooks/phase3_pilot_probes.ipynb  pilot probes at three layers, template and TF-IDF checks, go/no-go
-notebooks/phase4_full_corpus.ipynb   full corpus and the 36-layer sweep
+notebooks/phase4_full_corpus.ipynb   full corpus: generation, labels, judge check, ASR, 36-layer sweep
 notebooks/phase5_held_out_families.ipynb held-out framings and benchmarks (RQ3)
 docs/proposal.pdf            project proposal
 docs/hand_check_pilot_v1.md  hand check of the parser's labels on the 46 review outputs
+docs/hand_check_pilot_v2.md  spot check of 32 v2 labels
+docs/full_corpus.md          how the full corpus is built and labeled
 cache/                       activation caches (not in git: ~184 KB per prompt)
 ```
 
