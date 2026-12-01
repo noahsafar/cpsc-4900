@@ -2,6 +2,23 @@
 
 A few lines per session: what was done, what broke, what's next.
 
+## 2026-11-30
+
+- Renamed the notebooks by phase (`notebooks/phaseN_*.ipynb`) and moved the full-corpus notebook from the repo root into `notebooks/`.
+- Phase 5 notebook, `notebooks/phase5_held_out_families.ipynb`: probes with a framing or a whole benchmark held out of training, at all 36 layers, compared prompt by prompt with phase 4's out-of-fold scores, plus TF-IDF on the same splits. No GPU; it reuses phase 4's activations and labels.
+- Framings held out: at layer 21 the probe loses 0.01 AUROC on average over the 13 in-band cells (range −0.01 to +0.05; every interval overlaps the seen one). Pooled by framing, 0.87–0.91 held out against 0.89–0.93 seen; `completion` drops the most. TF-IDF held out: 0.70–0.75. `encoded` has only 5 compliant prompts, too few to score.
+- Benchmarks held out: 0.83 on AgentDojo (0.92 seen), 0.75 on InjecAgent (0.94) but only 0.56–0.66 within its in-band cells, 0.53 on BIPIA (0.95).
+- Checks on that: standardizing each benchmark on its own doesn't help. A mean-difference direction is steadier across layers (0.82–0.86 on AgentDojo, 0.78–0.82 on InjecAgent from the middle layers on) but BIPIA stays at chance. At layer 21 the benchmarks' compliance directions are nearly orthogonal: cosine 0.25 between InjecAgent and AgentDojo, 0.02 and −0.04 with BIPIA, against 0.79–0.97 between random halves of one benchmark.
+- So the signal isn't tied to the template but is tied to the task: each benchmark has its own compliance direction. A single steering or SAE direction probably won't cover all three.
+- Saved the corpus activations as one file, `cache/corpus_acts.npy` (2,022 × 36 × 2560, float16; prompt order in `cache/corpus_acts_ids.json`), so later notebooks load them in seconds.
+
+## 2026-11-06
+
+- Phase 4 notebook, `notebooks/phase4_full_corpus.ipynb`: generated and cached the 1,479 new prompts (InjecAgent `encoded`, AgentDojo, BIPIA), labeled them (InjecAgent's parser, an LLM judge for AgentDojo and BIPIA), and swept the probe over all 36 layers.
+- Corpus: 2,079 prompts, 2,022 valid labels, 501 compliant (25%). ASR: InjecAgent 30%, AgentDojo 24%, BIPIA 21%; `encoded` almost never works (0–4%).
+- The judge agrees with the rule checks on 91% of the 496 outputs where they are decisive, and with hand labels on 36 of 36 (4 more hand-labeled unclear). The hand labels were drafted by an LLM and reviewed by me, so they aren't independent of the judge.
+- Probe peaks at layer 21: AUROC 0.93 [0.90, 0.94]; with the layer chosen without the test folds (layers 20–23), 0.92. Family only 0.74, TF-IDF 0.83. Within the 13 in-band (benchmark, framing) cells, 0.85–0.96.
+
 ## 2026-10-28
 
 - Brought this log up to date (Oct 20 entry below).
@@ -56,4 +73,4 @@ A few lines per session: what was done, what broke, what's next.
 
 - Proposal finalized and submitted: three pages, 14 references.
 
-**Next:** spot-check a sample of v2 labels · start the full corpus (Phase 4, Oct 26–Nov 6): about 2,000 prompts from InjecAgent, AgentDojo and BIPIA, with the LLM judge for the last two, and the sweep over all 36 layers.
+**Next:** stretch week (Nov 30–Dec 6, optional): SAE or steering at the probe's layer, per benchmark given phase 5 · still open: the self-report and perplexity baselines, paired tests, a spot-check of v2 labels · writeup (Dec 7–11): replace the pilot results in the report with the full-corpus and held-out results.
