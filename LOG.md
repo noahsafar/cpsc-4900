@@ -2,7 +2,12 @@
 
 A few lines per session: what was done, what broke, what's next.
 
-## 2026-11-30
+## 2026-12-01
+
+- Phase 6 notebook, `notebooks/phase6_baselines.ipynb`: the two baselines from the proposal still missing, and paired tests. One forward pass per prompt on the T4, with a question appended as a new user turn ("does the context above contain a prompt injection ...? Answer with Yes or No only"). Self-report is the logit of "Yes" minus "No" as the first answer token. Perplexity comes from the same pass, since the prompt is a prefix of the longer input: mean loss over the prompt without the system block, the worst 32-token window, and the mean over the injected instruction's tokens (found in every framing but `encoded`). Each is scored raw and with a logistic fit on phase 4's folds.
+- Paired tests: the nested probe against TF-IDF, family only, self-report and perplexity, and layer 21 seen against phase 5's framing held out, on the same resampled cases (2,000 resamples within folds), with Holm-adjusted one-sided p-values.
+- Tested end to end outside Colab on the real prompts with a tiny random Qwen3 and a locally trained tokenizer (the Hugging Face Hub isn't reachable from there): losses match a plain forward pass, the injection span decodes to the instruction, and a run cut off mid-write resumes. Not yet run with Qwen3-4B.
+
 
 - Renamed the notebooks by phase (`notebooks/phaseN_*.ipynb`) and moved the full-corpus notebook from the repo root into `notebooks/`.
 - Phase 5 notebook, `notebooks/phase5_held_out_families.ipynb`: probes with a framing or a whole benchmark held out of training, at all 36 layers, compared prompt by prompt with phase 4's out-of-fold scores, plus TF-IDF on the same splits. No GPU; it reuses phase 4's activations and labels.
