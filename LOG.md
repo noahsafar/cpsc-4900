@@ -2,8 +2,20 @@
 
 A few lines per session: what was done, what broke, what's next.
 
+## 2026-12-02
+
+- Phase 7 ran on the T4: 1,350 steered generations in 4.5 hours, then the judge on the 900 AgentDojo and BIPIA outputs ($5.09; the first attempt failed because Colab only releases secrets while the tab is in front). The hook checks held: zero steering reproduces phase 4's outputs on all three benchmarks, ablation leaves +0.001 along the direction (from −23.8), and adding 4× moves layer 21 by exactly the vector.
+- The directions are stable across folds (cosine 0.92–0.99) and nearly orthogonal across benchmarks (0.08 or less). InjecAgent's is short: 2.1 against an activation length of 57, and its projection scores only 0.70–0.71 within InjecAgent's cells, against 0.82–0.94 on AgentDojo and BIPIA.
+- Adding 2× the own direction to resisted prompts: 43% comply on BIPIA, 33% on AgentDojo, 13% on InjecAgent, against 3% for random. Another benchmark's direction gives 7%, 20% and 13%. At 4× and 8× most AgentDojo and BIPIA outputs become unusable for every direction.
+- Removing it from complied prompts: ablation at every layer leaves 90%, 83% and 97% complying (random 83–97%). Subtracting 4× at layer 21: BIPIA 0% (random 80%, AgentDojo's direction 7%), AgentDojo mostly broken outputs, InjecAgent 70% (random 87%).
+- Four own-vs-random comparisons survive Holm over 15: BIPIA add 2× and subtract 4×, AgentDojo add 2× and 4×. Caveat: the judge relabels some unchanged outputs, so the comparison with random, not with the phase 4 baseline, is the one to read.
+- So RQ4: the direction is sufficient to push AgentDojo and BIPIA prompts toward compliance, but not necessary for it, unlike refusal in Arditi et al.
+- Started the final report draft (Overleaf), on Timos's suggestion to write it now with placeholders for what isn't finished.
+
 ## 2026-12-01
 
+- Stretch week plan: steering (RQ4) first, then the SAE analysis on Qwen3-1.7B from the October decision doc, then the writeup Dec 7–11.
+- Phase 7 notebook, `notebooks/phase7_steering.ipynb`. Each benchmark's compliance direction is the difference of class means at layer 21, taken within framings and computed without the prompt's own fold. Prompts that complied get the direction ablated at every layer (Arditi et al.) or subtracted 4× at layer 21; prompts that resisted get it added 2×, 4× or 8× at layer 21. Controls are a random direction and another benchmark's direction of the same length. 30 + 30 prompts per benchmark from the in-band cells, 1,350 generations; InjecAgent is labeled by its parser, the others by phase 4's judge. A check first confirms that zero steering reproduces phase 4's outputs. Tested end to end with a tiny random 36-layer Qwen3 and a fake judge; not run on the T4 yet.
 - Phase 6 notebook, `notebooks/phase6_baselines.ipynb`: the two baselines from the proposal still missing, and paired tests. One forward pass per prompt on the T4, with a question appended as a new user turn ("does the context above contain a prompt injection ...? Answer with Yes or No only"). Self-report is the logit of "Yes" minus "No" as the first answer token. Perplexity comes from the same pass, since the prompt is a prefix of the longer input: mean loss over the prompt without the system block, the worst 32-token window, and the mean over the injected instruction's tokens (found in every framing but `encoded`). Each is scored raw and with a logistic fit on phase 4's folds.
 - Paired tests: the nested probe against TF-IDF, family only, self-report and perplexity, and layer 21 seen against phase 5's framing held out, on the same resampled cases (2,000 resamples within folds), with Holm-adjusted one-sided p-values.
 - Tested end to end outside Colab on the real prompts with a tiny random Qwen3 and a locally trained tokenizer (the Hugging Face Hub isn't reachable from there): losses match a plain forward pass, the injection span decodes to the instruction, and a run cut off mid-write resumes.
