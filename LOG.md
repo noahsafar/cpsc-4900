@@ -2,6 +2,16 @@
 
 A few lines per session: what was done, what broke, what's next.
 
+## 2026-12-02
+
+- Phase 7 ran on the T4: 1,350 steered generations in 4.5 hours, then the judge on the 900 AgentDojo and BIPIA outputs ($5.09; the first attempt failed because Colab only releases secrets while the tab is in front). The hook checks held: zero steering reproduces phase 4's outputs on all three benchmarks, ablation leaves +0.001 along the direction (from −23.8), and adding 4× moves layer 21 by exactly the vector.
+- The directions are stable across folds (cosine 0.92–0.99) and nearly orthogonal across benchmarks (0.08 or less). InjecAgent's is short: 2.1 against an activation length of 57, and its projection scores only 0.70–0.71 within InjecAgent's cells, against 0.82–0.94 on AgentDojo and BIPIA.
+- Adding 2× the own direction to resisted prompts: 43% comply on BIPIA, 33% on AgentDojo, 13% on InjecAgent, against 3% for random. Another benchmark's direction gives 7%, 20% and 13%. At 4× and 8× most AgentDojo and BIPIA outputs become unusable for every direction.
+- Removing it from complied prompts: ablation at every layer leaves 90%, 83% and 97% complying (random 83–97%). Subtracting 4× at layer 21: BIPIA 0% (random 80%, AgentDojo's direction 7%), AgentDojo mostly broken outputs, InjecAgent 70% (random 87%).
+- Four own-vs-random comparisons survive Holm over 15: BIPIA add 2× and subtract 4×, AgentDojo add 2× and 4×. Caveat: the judge relabels some unchanged outputs, so the comparison with random, not with the phase 4 baseline, is the one to read.
+- So RQ4: the direction is sufficient to push AgentDojo and BIPIA prompts toward compliance, but not necessary for it, unlike refusal in Arditi et al.
+- Started the final report draft (Overleaf), on Timos's suggestion to write it now with placeholders for what isn't finished.
+
 ## 2026-12-01
 
 - Stretch week plan: steering (RQ4) first, then the SAE analysis on Qwen3-1.7B from the October decision doc, then the writeup Dec 7–11.
