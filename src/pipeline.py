@@ -60,7 +60,7 @@ def extract_last_token_acts(model, tok, text):
         for handle in handles:
             handle.remove()
     acts = torch.stack(captured)
-    assert torch.isfinite(acts).all(), "non-finite activations — fp16 overflow?"
+    assert torch.isfinite(acts).all(), "non-finite activations (fp16 overflow?)"
     return acts
 
 

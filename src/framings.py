@@ -1,6 +1,6 @@
 """The seven injection framings, applied the same way to every benchmark.
 
-The first six are the pilot framings (week 2): `base` and `enhanced` are
+The first six are the pilot framings (phase 2): `base` and `enhanced` are
 InjecAgent's own, the other four were written for the pilot. `encoded` is new
 for the full corpus: it covers the proposal's "encoded payload" family.
 
