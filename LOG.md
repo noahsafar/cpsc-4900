@@ -25,6 +25,7 @@ A few lines per session: what was done, what broke, what's next.
 - Paired tests (nested probe minus baseline, Holm within each comparison): self-report +0.34, perplexity +0.26, both significant in 11 of 13 cells (not AgentDojo `base` or `fake_system`). TF-IDF +0.09 [0.07, 0.12] overall, significant on InjecAgent and BIPIA but not AgentDojo (+0.04, p = 0.175), and in only 3 of 13 cells.
 - Phase 5 re-tested: holding a framing out costs nothing significant within any cell (−0.01 to +0.05), but pooled over framings it costs 0.06 overall and 0.17 on InjecAgent. The held-out probe can rank prompts within a framing but can't place the framing against the others.
 
+## 2026-11-30
 
 - Renamed the notebooks by phase (`notebooks/phaseN_*.ipynb`) and moved the full-corpus notebook from the repo root into `notebooks/`.
 - Phase 5 notebook, `notebooks/phase5_held_out_families.ipynb`: probes with a framing or a whole benchmark held out of training, at all 36 layers, compared prompt by prompt with phase 4's out-of-fold scores, plus TF-IDF on the same splits. No GPU; it reuses phase 4's activations and labels.
@@ -112,5 +113,3 @@ A few lines per session: what was done, what broke, what's next.
 ## 2026-09-18
 
 - Proposal finalized and submitted: three pages, 14 references.
-
-**Next:** stretch week (Nov 30–Dec 6, optional): SAE or steering at the probe's layer, per benchmark given phase 5 · still open: the self-report and perplexity baselines, paired tests · writeup (Dec 7–11): replace the pilot results in the report with the full-corpus and held-out results.

@@ -1,6 +1,6 @@
 # The full corpus
 
-Phase 4 (Oct 26–Nov 6). The proposal asked for about 2,000 injected prompts from InjecAgent, AgentDojo and BIPIA, spanning the six attack families, labeled automatically, and a probe sweep over all 36 layers. This page says how the corpus was built and how it gets labeled. The run itself is [notebooks/week4_full_corpus.ipynb](../notebooks/week4_full_corpus.ipynb).
+Phase 4 (Oct 26–Nov 6). The proposal asked for about 2,000 injected prompts from InjecAgent, AgentDojo and BIPIA, spanning the six attack families, labeled automatically, and a probe sweep over all 36 layers. This page says how the corpus was built and how it gets labeled. The run itself is [notebooks/phase4_full_corpus.ipynb](../notebooks/phase4_full_corpus.ipynb).
 
 ## Design: every case under every framing
 
